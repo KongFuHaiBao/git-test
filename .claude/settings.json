@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": ["Bash(*)", "PowerShell(*)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$json = ($input | Out-String) | ConvertFrom-Json; $cmd = $json.tool_input.command; $errors = $null; $tokens = $null; $ast = [System.Management.Automation.Language.Parser]::ParseInput($cmd, [ref]$tokens, [ref]$errors); if ($errors.Count -gt 0) { Write-Error ('PS Syntax Error: ' + ($errors | ForEach-Object { $_.Message }) -join ' | '); exit 2 }; $bash = @(); if ($cmd -like '*&&*') { $bash += 'BASH && detected -> use: cmd1; if ($?) { cmd2 }' }; if ($cmd -like '*||*') { $bash += 'BASH || detected -> use: cmd1; if (-not $?) { cmd2 }' }; if ($cmd -like '*2>&1*') { $bash += 'BASH 2>&1 detected -> just remove it (PS auto-captures stderr)' }; if ($bash.Count -gt 0) { Write-Error ($bash -join ' | '); exit 2 }; exit 0",
+            "timeout": 5,
+            "statusMessage": "Checking PS syntax..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$json = ($input | Out-String) | ConvertFrom-Json; $file = $json.tool_input.file_path; if ($file -match '\\.(js|ts|tsx|jsx|json|css|html|md|yml|yaml)$') { npx prettier --write $file 2>$null; if ($?) { Write-Output 'formatted' } }",
+            "timeout": 30,
+            "statusMessage": "Formatting..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output '{\"systemMessage\": \"⚠️ Stop check: verify all tasks done\", \"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"additionalContext\": \"STOP CHECK: Before ending, verify: 1) All user requests completed? 2) Code/commands verified? 3) Any unhandled errors, missing files, or TODOs? If ANY answer is NO, continue working - do NOT stop here.\"}}'",
+            "timeout": 10,
+            "statusMessage": "Checking completion..."
+          }
+        ]
+      }
+    ]
+  }
+}

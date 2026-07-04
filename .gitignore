@@ -1,0 +1,12 @@
+node_modules/
+*.zip
+*.png
+*.jpg
+*.docx
+*_temp*
+*_debug*
+*_raw.json
+*_data.json
+_*
+!memory/
+!.claude/
