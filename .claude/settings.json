@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$json = ($input | Out-String) | ConvertFrom-Json; $cmd = $json.tool_input.command; $errors = $null; $tokens = $null; $ast = [System.Management.Automation.Language.Parser]::ParseInput($cmd, [ref]$tokens, [ref]$errors); if ($errors.Count -gt 0) { Write-Error ('PS Syntax Error: ' + ($errors | ForEach-Object { $_.Message }) -join ' | '); exit 2 }; $bash = @(); if ($cmd -like '*&&*') { $bash += 'BASH && detected -> use: cmd1; if ($?) { cmd2 }' }; if ($cmd -like '*||*') { $bash += 'BASH || detected -> use: cmd1; if (-not $?) { cmd2 }' }; if ($cmd -like '*2>&1*') { $bash += 'BASH 2>&1 detected -> just remove it (PS auto-captures stderr)' }; if ($bash.Count -gt 0) { Write-Error ($bash -join ' | '); exit 2 }; exit 0",
+            "command": "$json = ($input | Out-String) | ConvertFrom-Json; $cmd = $json.tool_input.command; $errors = $null; $tokens = $null; $ast = [System.Management.Automation.Language.Parser]::ParseInput($cmd, [ref]$tokens, [ref]$errors); if ($errors.Count -gt 0) { Write-Error ('PS Syntax Error: ' + ($errors | ForEach-Object { $_.Message }) -join ' | '); exit 2 }; $q = [char]34; $stripped = $cmd -replace \"'[^']*'\", \"''\" -replace \"$q[^$q]*$q\", \"$q$q\"; $bash = @(); if ($stripped -like '*&&*') { $bash += 'BASH && detected -> use: cmd1; if ($?) { cmd2 }' }; if ($stripped -like '*||*') { $bash += 'BASH || detected -> use: cmd1; if (-not $?) { cmd2 }' }; if ($stripped -like '*2>&1*') { $bash += 'BASH 2>&1 detected -> just remove it (PS auto-captures stderr)' }; if ($bash.Count -gt 0) { Write-Error ($bash -join ' | '); exit 2 }; exit 0",
             "timeout": 5,
             "statusMessage": "Checking PS syntax..."
           }
