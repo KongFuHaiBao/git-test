@@ -3,7 +3,6 @@
 $json = ($input | Out-String) | ConvertFrom-Json
 $cwd = $json.cwd
 
-# Scan for TODO/FIXME markers in project files
 $todos = @()
 if ($cwd -and (Test-Path $cwd)) {
     $todos = Get-ChildItem $cwd -Recurse -Include *.js,*.ts,*.ps1,*.py,*.html -ErrorAction SilentlyContinue |
@@ -22,22 +21,13 @@ if ($todos.Count -gt 0) {
     $todoList = ($todos | ForEach-Object { "$($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }) -join ' | '
     $msg = @{
         decision = 'block'
-        reason = "Found $($todos.Count) TODO/FIXME marker(s). Address them before stopping."
+        reason = "Found $($todos.Count) TODO/FIXME marker(s)."
         hookSpecificOutput = @{
             hookEventName = 'Stop'
-            additionalContext = "STOP BLOCKED: TODO/FIXME items found:`n$todoList`n`nAddress these before stopping. If these are intentional, tell the user first."
-        }
-    } | ConvertTo-Json -Compress
-    Write-Output $msg
-} else {
-    # No TODOs found — soft reminder only
-    $msg = @{
-        systemMessage = '[OK] No TODO/FIXME found - confirm all tasks done'
-        hookSpecificOutput = @{
-            hookEventName = 'Stop'
-            additionalContext = 'STOP CHECK: Before ending, verify: 1) All user requests completed? 2) Code/commands verified? 3) Any unhandled errors? If ANY answer is NO, continue working.'
+            additionalContext = "STOP BLOCKED: TODO/FIXME items found: $todoList. Address these before stopping, or tell the user first if they are intentional."
         }
     } | ConvertTo-Json -Compress
     Write-Output $msg
 }
+# No TODOs: silently allow stop, no soft reminder
 exit 0
