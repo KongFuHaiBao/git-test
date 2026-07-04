@@ -1,4 +1,13 @@
 {
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "sk-6270e66e29ff414db79bb274c91f3972",
+    "ANTHROPIC_MODEL": "deepseek-v4-pro[1m]",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4-pro[1m]",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4-pro[1m]",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4-pro[1m]"
+  },
+  "includeCoAuthoredBy": false,
   "permissions": {
     "allow": ["Bash(*)", "PowerShell(*)"]
   },
@@ -34,9 +43,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -File \"$env:USERPROFILE\\.claude\\hooks\\stop-check.ps1\"",
+            "command": "powershell -NoProfile -File \"$env:USERPROFILE\\.claude\\hooks\\delivery-check.ps1\"",
             "timeout": 15,
-            "statusMessage": "Scanning for TODO/FIXME..."
+            "statusMessage": "Delivery check..."
           }
         ]
       }
