@@ -34,9 +34,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output '{\"systemMessage\": \"⚠️ Stop check: verify all tasks done\", \"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"additionalContext\": \"STOP CHECK: Before ending, verify: 1) All user requests completed? 2) Code/commands verified? 3) Any unhandled errors, missing files, or TODOs? If ANY answer is NO, continue working - do NOT stop here.\"}}'",
-            "timeout": 10,
-            "statusMessage": "Checking completion..."
+            "command": "powershell -NoProfile -File \"$env:USERPROFILE\\.claude\\hooks\\stop-check.ps1\"",
+            "timeout": 15,
+            "statusMessage": "Scanning for TODO/FIXME..."
           }
         ]
       }
